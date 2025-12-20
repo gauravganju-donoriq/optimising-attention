@@ -24,7 +24,7 @@ class SlidingWindowAttention(nn.Module):
         Q = Q.view(batch_len, self.num_kv_heads, self.num_queries_per_head, seq_len, self.head_dim)
         K = K.unsqueeze(2)
         A = Q @ K.transpose(-2,-1)
-        mask_lower = torch.tril(torch.ones(seq_len, seq_len))
+        mask_lower = torch.tril(torch.ones(seq_len, seq_len, device="cuda"))
         mask = torch.triu(mask_lower, diagonal=-self.window_size+1)
         A.masked_fill_(mask == 0, float("-inf"))
         A = torch.softmax(A/math.sqrt(self.head_dim), dim=-1)
@@ -33,6 +33,6 @@ class SlidingWindowAttention(nn.Module):
         O = O.transpose(1,2).contiguous().view(batch_len, seq_len, self.d_model)
         return self.W_o(O)
 
-model = SlidingWindowAttention(d_model=512, num_heads=8, num_kv_heads=2, window_size=4)
-x = torch.randn(4, 1024, 512)
-print(model(x).shape)
+# model = SlidingWindowAttention(d_model=512, num_heads=8, num_kv_heads=2, window_size=4)
+# x = torch.randn(4, 1024, 512)
+# print(model(x).shape)
